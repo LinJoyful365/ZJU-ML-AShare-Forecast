@@ -1,0 +1,10 @@
+﻿fold,train_rows,start,stop_exclusive,first_target,last_target,role
+1,400,400,550,414,563,rolling
+2,550,550,700,564,713,rolling
+3,700,700,850,714,863,rolling
+4,850,850,1000,864,1013,rolling
+5,1000,1000,1150,1014,1163,rolling
+6,1150,1150,1300,1164,1313,rolling
+7,1300,1300,1450,1314,1463,rolling
+8,1450,1450,1587,1464,1600,rolling
+9,1587,1587,1984,1601,1997,replay
