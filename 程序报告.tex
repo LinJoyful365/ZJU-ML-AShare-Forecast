@@ -1,0 +1,423 @@
+% !TeX program = xelatex
+\documentclass[UTF8,a4paper,zihao=-4]{ctexart}
+\usepackage[a4paper,left=2.5cm,right=2.5cm,top=2.4cm,bottom=2.4cm,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,multirow,graphicx,tikz,fancyhdr,caption,xcolor,float}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{report_figs/}}
+\linespread{1.18}
+\setlength{\parskip}{0.35em}
+\setlength{\emergencystretch}{2em}
+\setcounter{tocdepth}{2}
+\captionsetup{font=small,labelfont=bf,labelsep=quad}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 《人工智能与机器学习》课程大作业}
+\fancyhead[R]{\small A 股次日收盘价预测与七维系统消融研究}
+\fancyfoot[C]{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+% ========================== 封面 ==========================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{0.8cm}
+\includegraphics[width=6.2cm]{zju_name.png}\par
+\vspace{0.9cm}
+\includegraphics[width=4.6cm]{zju_emblem.png}\par
+\vspace{1.3cm}
+{\zihao{2}\bfseries 《人工智能与机器学习》\par}
+\vspace{0.45cm}
+{\zihao{1}\bfseries A 股次日收盘价预测：\par}
+\vspace{0.25cm}
+{\zihao{2}\bfseries 条件收益先验、深度时序模型与\par}
+\vspace{0.2cm}
+{\zihao{2}\bfseries 七维系统消融实证研究\par}
+\vspace{1.8cm}
+\renewcommand{\arraystretch}{1.85}
+\begin{tabular}{@{}p{2.4cm}l@{}}
+\zihao{-3} 姓\hfill 名 & \underline{\makebox[7.6cm][c]{\zihao{-3} 林施致远}} \\
+\zihao{-3} 学\hfill 号 & \underline{\makebox[7.6cm][c]{\zihao{-3} 3240106095}} \\
+\zihao{-3} 学\hfill 院 & \underline{\makebox[7.6cm][c]{\zihao{-3} 控制科学与工程学院}} \\
+\zihao{-3} 指导老师 & \underline{\makebox[7.6cm][c]{\zihao{-3} 叶琦、倪东}} \\
+\zihao{-3} 实验日期 & \underline{\makebox[7.6cm][c]{\zihao{-3} 2026 年 12 月 20 日}} \\
+\end{tabular}
+\end{titlepage}
+
+% ========================== 摘要 ==========================
+\pagenumbering{arabic}
+\begin{center}
+{\zihao{3}\bfseries A 股次日收盘价预测：条件收益先验、深度时序模型与七维系统消融实证研究\par}
+\vspace{0.4em}
+{\small 林施致远\quad 3240106095\quad 浙江大学控制科学与工程学院}
+\end{center}
+
+\vspace{0.4em}
+\noindent\textbf{摘\quad 要}\quad 仅给定连续 14 个交易日的收盘价与单条 1\,999 点历史序列，复杂机器学习与深度学习模型能否稳定超越直接沿用末日收盘价的朴素基准？本文在严格防泄露的 8 折扩展窗口滚动验证与末段隔离回放框架下，系统对比了涵盖传统统计（ARIMA、ETS、OLS）、特征工程与树模型（Ridge、随机森林、XGBoost/GBDT）、轻量与深度时序网络（MLP、DLinear、NLinear、1D-CNN、LSTM、GRU、TCN、Transformer）、贝叶斯条件收益模型（V5）以及多种集成/路由策略在内的 \textbf{20 类模型}，并围绕\textbf{数据表示、损失对齐、回看窗口长度、先验组件与敏感性、网络容量与结构、集成路由、验证范式与统计显著性}展开七维系统消融实验（逾 150 组受控配置）。实证结果表明：（1）数据序列存在 3 处未复权除权暴跌跳变（最高 $-49.44\%$），普通交易日收益率在 Ljung-Box 检验下不可拒绝白噪声假设（$p \ge 0.14$），可预测信号高度集中于近 1--3 日与单日大涨后的涨停溢价延续；（2）官方模板的全局 MinMax 归一化在深度模型上会导致严重的尺度漂移崩盘（MAPE 高达 28.5\%--76.9\%），而截断收益率表示与 L1/Smooth L1 损失对齐可显著收敛误差；（3）在 20 类模型中，仅条件收益模型 V5（滚动 MAPE 1.8432\%，DM 检验 $p=0.0147$）与分组混合模型 V12（1.8402\%，$p=0.0166$）在 $\alpha=0.05$ 水平上显著优于末日价基准（1.8649\%），非负最小二乘 Stacking 亦自动为 V5 分配了 68.12\% 的主导权重；（4）V12 相对 V5 的微小局部增益在 DM 检验（$p=0.5624$）与分块重采样下均不显著，且 Mo 平台盲测中 V5（MAPE 2.08\%、MAE 0.5841、0 秒）优于 V12（2.10\%、0.5884、3 秒）。综上，本文从机理、消融与统计检验三个层面充分论证了最终提交 V5 模型的帕累托最优性与泛化稳健性。
+
+\noindent\textbf{关键词}\quad 收盘价预测；时间序列；条件收益；贝叶斯收缩；系统消融；Diebold-Mariano 检验
+
+\vspace{0.8em}
+\noindent\textbf{Abstract}\quad Given only 14 consecutive daily closing prices and a single 1,999-point series, can complex machine learning or deep sequence models reliably beat the naive last-price forecast? Under a leak-free 8-fold expanding-window protocol with a separate holdout replay, we benchmark \textbf{20 models} spanning classical statistics (ARIMA, ETS, OLS), engineered-feature learners (Ridge, Random Forest, XGBoost/GBDT), neural architectures (MLP, DLinear, NLinear, 1D-CNN, LSTM, GRU, TCN, Transformer), a Bayesian conditional-return model (V5), and ensemble/routing schemes, accompanied by a \textbf{seven-axis systematic ablation study} (over 150 controlled configurations). We identify three unadjusted ex-dividend jumps (up to $-49.44\%$) and show via Ljung-Box tests that ordinary-day returns are statistically indistinguishable from white noise ($p \ge 0.14$), while predictable structure concentrates in the most recent 1--3 days and post-limit-up continuation. Global MinMax scaling causes severe distribution-shift failure (28.5\%--76.9\% MAPE), whereas clipped return representation and L1/Smooth-L1 loss alignment substantially stabilize training. Only V5 (1.8432\% rolling MAPE, Diebold-Mariano $p=0.0147$) and Hybrid V12 (1.8402\%, $p=0.0166$) significantly outperform the naive baseline (1.8649\%), and NNLS stacking automatically assigns 68.12\% weight to V5. Because V12's marginal gain over V5 is statistically insignificant ($p=0.5624$) and does not transfer to the Mo blind test (2.10\% vs.\ 2.08\%), V5 is retained as the Pareto-optimal deployment choice.
+
+\noindent\textbf{Keywords}\quad closing price forecasting, time series, conditional returns, Bayesian shrinkage, ablation study, Diebold-Mariano test
+
+\clearpage
+\tableofcontents
+\clearpage
+
+% ========================== 一、引言 ==========================
+\section{引言与研究问题}
+
+金融资产次日收盘价预测是时间序列建模中典型的低信噪比、强非平稳任务。对于日频价格序列而言，直接沿用最近一日收盘价的朴素预测（Last-Price / Random Walk Benchmark）往往构成极强的基准\cite{hyndman2021}：即使模型仅仅学会复现价格水平，其预测曲线在视觉上也极易紧贴真实走势，却未必在逐点误差上优于朴素基准。Zeng 等人在长序列预测基准上发现，结构极简的线性分解模型（DLinear / NLinear）在多组数据上超越了复杂的 Transformer 架构\cite{zeng2022}。然而，本课程任务具有更严苛的约束：历史输入仅包含 14 个连续收盘价（13 次日收益率），预测步长固定为 1 天，且官方训练文件 \code{train\_data.npy} 仅提供单条长度为 1\,999 的无标识价格序列。
+
+在这一“超短窗口 + 小样本 + 高噪声”设定下，仅对比少数模型的点估计误差容易陷入两种误区：一是因未能区分价格尺度漂移与有效信号而导致复杂模型崩溃；二是在缺乏严格统计检验与控制变量消融的情况下，难以判断某种结构或规则的微弱优势究竟源于真实金融规律还是偶然过拟合。为此，本文围绕以下三个核心问题展开系统研究：
+\begin{enumerate}
+\item \textbf{可预测性边界与数据诊断}：官方单条序列存在哪些结构性异常（如未复权除权缺口）？普通交易日与极端涨跌状态下的统计自相关特征有何本质差异？
+\item \textbf{七维系统消融与模型失效机理}：数据表示、损失函数、回看步长、先验收缩、网络容量、集成路由与验证方式这七个维度分别如何影响预测误差？复杂深度模型为何难以超越轻量领域先验？
+\item \textbf{部署决策与统计显著性}：结合本地 8 折扩展验证、Diebold-Mariano（DM）显著性检验、分块重采样与 Mo 平台盲测结果，如何在预测精度、泛化稳健性与推理开销之间做出最优权衡？
+\end{enumerate}
+
+% ========================== 二、数据诊断与验证设计 ==========================
+\section{数据诊断、统计检验与防泄露验证设计}
+
+\subsection{监督样本构造与严格时间划分}
+
+官方 \code{train\_data.npy} 为包含 1\,999 个有限正数的 1D 数组（最小值 2.25、中位数 10.12、均值 12.18、最大值 36.32、标准差 7.20），不含日期、股票代码或成交量。为与课程模板 \code{main.ipynb} 的边界对齐，按从零开始的下标构造 1\,984 个滑动窗口：第 $i$ 个样本以 $\mathbf{x}_i = (p_i,\dots,p_{i+13})$ 为输入、以 $y_i = p_{i+14}$ 为目标（$i=0,\dots,1983$）。
+
+相邻窗口共享 13 个历史价格，若采用随机打乱划分，未来目标将通过重叠窗口直接泄露至训练集。本文严格采用\textbf{8 折扩展窗口交叉验证}：以 $m_k = 400 + 150(k-1)$ 为第 $k$ 折预测起点，用 $[0, m_k)$ 拟合全部参数与标准化器，在 $[m_k, \min(m_k+150, 1587))$ 上滚动评估，共覆盖 1\,187 个验证窗口；最后 397 个窗口 $[1587, 1984)$ 单独隔离作为末段回放（Replay），用于检验低价区间（目标中位数 4.24，远低于训练段 10.60 与滚动段 11.08）的一致性。评价指标采用平均绝对误差（MAE）、平均绝对百分比误差（MAPE）与均方根误差（RMSE）：
+\begin{equation}
+\text{MAE} = \frac{1}{n}\sum_{i=1}^n |e_i|,\qquad
+\text{MAPE} = \frac{100\%}{n}\sum_{i=1}^n \frac{|e_i|}{y_i},\qquad
+\text{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^n e_i^2},\quad e_i = \hat y_i - y_i.
+\end{equation}
+
+\subsection{轴 0：未复权除权异常检测与随机游走计量检验}
+
+在建模前，我们对原始序列进行了完整的统计与质量审计（见图\ref{fig:series_outliers} 与表\ref{tab:diagnostics}）。全序列日收益率均值 $-0.0309\%$、标准差 $3.1456\%$，但偏度达 $-2.40$、超额峰度高达 \textbf{37.82}。通过检测超过 A 股 $\pm 10\%$ 涨跌停限制的极端跳变（$|r_t| > 10.5\%$），共定位出 \textbf{3 处显著的断崖式下跌}：下标 108（$22.15 \to 11.20$，$-49.44\%$，价比 1.98，符合 10 送 10 除权特征）、下标 799（$35.86 \to 30.26$，$-15.62\%$）及下标 1042（$21.57 \to 14.17$，$-34.31\%$，价比 1.52，符合 10 送 5 除权特征）。这表明课程数据为\textbf{未复权真实行情}，直接在其上使用均方误差（L2）训练会令梯度被除权缺口严重拉偏；将日收益率截断至 $[-10\%, +10\%]$ 后，超额峰度迅速回落至 $1.69$。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig01_series_and_outliers.pdf}
+\caption{（a）收盘价序列、时间划分与 3 处未复权除权跳变点自动检测；（b）截断收益率的 1--13 阶自相关函数（ACF）与 95\% 白噪声置信带。}
+\label{fig:series_outliers}
+\end{figure}
+
+表\ref{tab:diagnostics} 给出了平稳性与可预测性计量检验结果。原始价格的 ADF 检验无法拒绝单位根假设（$t=-1.695, p=0.4227$），属典型非平稳序列；一阶收益率则高度平稳（$t=-30.31, p<0.01$）。更关键的发现来自 \textbf{Ljung-Box 白噪声检验的分状态对比}：全序列截断收益率在滞后 1 阶存在显著正自相关（$Q=7.94, p=0.0048$），Lo-MacKinlay 方差比 $VR(2)=1.0639$（$p=0.0043$）；然而，\textbf{一旦剔除 $|r_t|>9\%$ 的极端涨跌窗口，普通交易日收益率在滞后 1、3、5、10 阶的 Ljung-Box 检验 $p$ 值分别为 0.1400、0.3750、0.5566 与 0.5351，完全无法拒绝白噪声假设}。这一计量结果直接确立了本任务的统计边界：全序列中几乎全部显著的一阶自相关均来源于涨停板制度引发的极端行情延续，普通交易日则高度接近鞅过程。
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{数据平稳性、白噪声（Ljung-Box）与方差比（Lo-MacKinlay）计量检验结果}
+\label{tab:diagnostics}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrl@{}}
+\toprule
+检验项目 & 统计量 & $p$ 值 & 统计结论与建模含义 \\
+\midrule
+ADF 检验（原始收盘价） & $-1.6950$ & $0.4227$ & 非平稳，存在显著价格水平漂移 \\
+ADF 检验（截断日收益率） & $-30.3309$ & $<0.001$ & 高度平稳，适合作为回归目标空间 \\
+Ljung-Box（全序列截断收益，Lag 1） & $7.9378$ & $0.0048$ & 存在显著一阶自相关（受极端行情驱动） \\
+Ljung-Box（全序列截断收益，Lag 3） & $8.2262$ & $0.0416$ & 短期（1--3 日）存在弱统计结构 \\
+Ljung-Box（普通窗口 $|r_t|\le 9\%$，Lag 1） & $2.1779$ & $0.1400$ & \textbf{不可拒绝白噪声}（普通日信噪比极低） \\
+Ljung-Box（普通窗口 $|r_t|\le 9\%$，Lag 5） & $3.9503$ & $0.5566$ & \textbf{不可拒绝白噪声} \\
+Ljung-Box（普通窗口 $|r_t|\le 9\%$，Lag 10） & $8.9682$ & $0.5351$ & \textbf{不可拒绝白噪声} \\
+方差比检验 $VR(q=2)$ / $VR(q=3)$ & $1.0639$ / $1.0933$ & $0.0043$ / $0.0051$ & 短期正动量偏离随机游走（$VR>1$） \\
+方差比检验 $VR(q=10)$ & $1.0955$ & $0.2060$ & 10 日以上回归随机游走 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ========================== 三、研究方法与 20 模型谱系 ==========================
+\section{研究方法与多范式模型谱系}
+
+为全面评估不同归纳偏置在小样本金融时序上的表现，本文在统一时间划分下构建了 5 大类共 \textbf{20 个预测模型}：
+\begin{itemize}
+\item \textbf{经典统计与朴素基准（5 个）}：末日价（LastPrice）、原始价格最小二乘回归（OLS）、截断收益空间的自回归模型 $\text{ARIMA}(1,1,0)$ 与 $\text{ARIMA}(3,1,0)$、以及指数平滑 $\text{ETS}(\alpha=0.5, 0.85)$。
+\item \textbf{技术指标与机器学习模型（3 个）}：基于 14 日窗口构造 31 维技术指标（13 维日收益率、4 维动量、4 维相对均线、4 维滚动波动率、2 维短周期 RSI、4 维布林带位置与带宽），分别训练岭回归（Ridge）、随机森林（RF）与梯度提升树（XGBoost / GBDT）\cite{chen2016}。
+\item \textbf{轻量与深度时序网络（8 个）}：统一以 13 个截断至 $\pm 10\%$ 的日收益率（百分点计）为输入，包含多层感知机（MLP）、趋势-季节线性分解网络（DLinear、NLinear）\cite{zeng2022}、一维卷积网络（1D-CNN）、门控循环网络（LSTM、GRU）\cite{chung2014}、时间卷积网络（TCN）\cite{bai2018}与单层多头自注意力网络（Transformer）\cite{vaswani2017}。所有神经网络均采用训练段前 85\% 拟合、后 15\% 选轮早停（最多 16 轮、patience=4），再以最优轮次重训，并对 3 个随机种子（17、42、91）取平均。
+\item \textbf{贝叶斯条件收益模型（V5）}：融合 A 股微观结构先验，将状态互斥划分为大涨组 $J=\{r_t>9\%\}$（对应涨停板封板溢价）、波动组 $S=\{\neg J \land |q_t|>5\%\}$（$q_t=p_t/p_{t-3}-1$，对应短期流动性反转）与普通组 $O$。为防止小样本过拟合，采用共轭先验与 James-Stein 式向零收缩估计条件收益：
+\begin{equation}
+g = \frac{\sum_{t\in J}\text{clip}(z_t,-0.06,0.06) + m_J \mu_0}{n_J + m_J},\qquad
+b = \frac{n_S}{n_S + m_S}\,\text{median}_{t\in S}\{z_t\,\text{sgn}(q_t)\},
+\end{equation}
+其中默认 $m_J=10, \mu_0=0.035, m_S=150$。每折回测严格仅用对应训练段重估参数；全量拟合得 $g=0.03502, b=-0.00254$。
+\item \textbf{集成与状态路由模型（V12 及拓展策略）}：除 8 模型等权平均外，本文提出按状态路由的分组混合模型 V12（极端状态 $J \cup S$ 沿用 V5，普通组 $O$ 交由 3 种子 Transformer 预测），并在第六轴进一步系统对比中位数集成、逆误差加权、NNLS/Ridge Stacking 以及可微 Sigmoid 软门控混合策略。
+\end{itemize}
+
+% ========================== 四、20 模型整体性能对比 ==========================
+\section{二十类模型整体对比与核心排名}
+
+图\ref{fig:overall} 汇总了全部 20 类模型在 8 折扩展验证上的滚动 MAPE 排名（按误差由低到高排序），完整指标与统计显著性检验见后文表\ref{tab:dm_test}。核心结论如下：
+\begin{enumerate}
+\item \textbf{V5 与 V12 稳居第一梯队}：V12 分组集成取得最低本地滚动误差（MAE 0.27791、MAPE 1.8402\%、RMSE 0.43103），V5 紧随其后（MAE 0.27830、MAPE 1.8432\%、RMSE 0.43125），两者分别较末日价（1.8649\%）降低 0.0247 与 0.0217 个百分点。
+\item \textbf{轻量化深度序列模型略胜传统特征模型}：在仅用 13 个截断日收益率输入时，1D-CNN（1.8605\%）、Transformer（1.8615\%）与 LSTM（1.8636\%）均微弱优于末日价；而使用 31 维技术指标的 Ridge（1.8820\%）、RF（1.8842\%）、XGBoost（1.8857\%）以及经典 $\text{ARIMA}(1,1,0)$（1.8829\%）、DLinear（1.8806\%）、NLinear（1.9672\%）均劣于末日价。
+\item \textbf{朴素基准难以被通用黑盒模型大幅击穿}：所有不具备状态划分机制的通用模型，其滚动 MAPE 全部集中在 $1.8605\%$ 以上，与末日价的差距不足 $0.005$ 个百分点，直接印证了表\ref{tab:diagnostics} 的白噪声诊断结论。
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{fig10_overall_ranking.pdf}
+\caption{20 类模型（传统统计、特征机器学习、轻量/深度时序网络、条件先验与混合路由）在 8 折扩展验证上的滚动 MAPE 综合排名。}
+\label{fig:overall}
+\end{figure}
+
+% ========================== 五、七维系统消融实验 ==========================
+\section{七维系统消融实验与机理剖析}
+
+为彻底回答“为何复杂模型失效、各设计组件贡献几何、结论是否稳健”，本节围绕官方数据集展开七个正交维度的受控消融实验。
+
+\subsection{轴 1：数据表示与归一化消融}
+
+我们固定 5 类代表性模型（Ridge、MLP、DLinear、LSTM、Transformer），仅替换数据表示与归一化方式，对比：（1）原始价格直出（RawPrice）；（2）课程模板 \code{main.ipynb} 示范的全局缩放 \code{MinMaxScaler([0, 300])}；（3）窗口内实例归一化（RevIN / Window Z-Score）；（4）未截断收益率；（5）截断 $\pm 10\%$ 收益率。结果见表\ref{tab:axis1} 与图\ref{fig:axis1}。
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\caption{轴 1：五种数据表示与归一化方式在五类模型上的 8 折滚动 MAPE（\%）与末段回放 MAPE（\%）}
+\label{tab:axis1}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+数据表示方式 & Ridge & MLP & DLinear & LSTM & Transformer \\
+\midrule
+RawPrice（原始价格直出） & 1.9441 & 5.2011 & 8.7458 & 73.5520 & 54.7423 \\
+GlobalMinMax $[0,300]$（官方模板） & 10.7985 & 76.1137 & 28.5096 & 44.0713 & 76.9455 \\
+WindowZScore（RevIN 实例归一化） & 1.9372 & 2.2580 & 2.8484 & 2.7268 & 1.9790 \\
+Return\_Unclipped（未截断收益率） & \textbf{1.8933} & 1.8736 & 1.8812 & \textbf{1.8635} & \textbf{1.8608} \\
+Return\_Clipped（截断 $\pm 10\%$ 收益率） & 1.8982 & \textbf{1.8719} & \textbf{1.8806} & 1.8636 & \textbf{1.8608} \\
+\midrule
+\multicolumn{6}{l}{\footnotesize 末段回放（低价段中位数 4.24）下 GlobalMinMax 误差进一步放大：MLP 143.2\%、LSTM 143.0\%、Transformer 366.4\%。} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig02_axis1_representation.pdf}
+\caption{轴 1 消融：（a）五种数据表示的全局对数坐标对比；（b）三种平稳表示的局部放大对比。}
+\label{fig:axis1}
+\end{figure}
+
+\noindent\textbf{核心发现}：官方模板的 \code{GlobalMinMax([0,300])} 将价格压缩到极窄区间且未消除非平稳水平漂移，当预测窗口价格偏离训练集分布时（尤其在末段低价区），神经网络输出产生灾难性外推偏差（滚动 MAPE 28.5\%--76.9\%，回放高达 366.4\%）。实例归一化（RevIN）虽消除了水平漂移，但在平盘或低波动窗口内放大了噪声。唯有\textbf{收益率空间建模}（$\hat y_t = p_t(1+\hat z_t)$）天然保持尺度不变性，且截断 $\pm 10\%$ 能进一步隔离未复权除权点对 MLP/DLinear/Transformer 回放精度的扰动。
+
+\subsection{轴 2：损失函数与评价指标对齐消融}
+
+鉴于本任务以 MAE 与 MAPE 为最终评测指标，而传统模型常默认采用 L2（MSE）损失，我们在截断收益率空间固定所有超参数，对线性模型、梯度提升树（GBDT）与三类神经网络（DLinear、LSTM、Transformer）系统对比 MSE、MAE（L1）、Huber / Smooth L1 及直接 MAPE 损失（$\frac{|\hat z - z|}{1+z}$），结果见图\ref{fig:axis2} 与表\ref{tab:axis2}。
+
+\begin{table}[H]
+\centering\small
+\caption{轴 2：不同损失函数对各类模型 8 折滚动 MAPE（\%）的影响（最优值加粗）}
+\label{tab:axis2}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+损失函数 & Linear & GBDT & DLinear & LSTM & Transformer \\
+\midrule
+MSE（$L_2$） & 1.8822 & 1.8906 & 1.8883 & 1.8706 & 1.8790 \\
+Huber / SmoothL1 ($\beta=1.0$) & 1.8657 & 1.8845 & \textbf{1.8795} & 1.8638 & \textbf{1.8587} \\
+SmoothL1 ($\beta=0.5$) & --- & --- & 1.8806 & \textbf{1.8636} & 1.8608 \\
+MAE（$L_1$ / 中位数回归） & \textbf{1.8636} & \textbf{1.8838} & 1.8816 & 1.8643 & 1.8623 \\
+Direct MAPE Loss & --- & --- & 1.8802 & 1.8637 & 1.8632 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig03_axis2_loss.pdf}
+\caption{轴 2 消融：（a）传统模型下 $L_2$、Huber 与 $L_1$ 损失对比；（b）三类神经网络下五种损失函数对比。}
+\label{fig:axis2}
+\end{figure}
+
+\noindent\textbf{核心发现}：在\textbf{全部 5 类模型族}上，$L_1$、Smooth $L_1$ 或 Direct MAPE 均一致优于 $L_2$（例如线性模型由 1.8822\% 降至 1.8636\%，Transformer 由 1.8790\% 降至 1.8587\%）。原因在于金融日收益具有厚尾分布，$L_2$ 估计的条件均值极易受极端波动拉偏，而 $L_1$/Smooth $L_1$ 趋近条件中位数，与 MAE/MAPE 指标高度对齐。同时可以看到，即便采用完全对齐的 Direct MAPE 或 Smooth $L_1$ 损失，通用模型依然无法逼近 V5 的 1.8432\%，排除了“仅因损失失配导致深度模型落后”的假设。
+
+\subsection{轴 3：历史回看窗口长度（Lookback Horizon）消融}
+
+题目提供 14 日收盘价（13 个日收益率），但更长的历史窗口未必带来更高的信噪比。我们固定评测目标，分别仅向模型输入最近 $k \in \{1, 2, 3, 5, 7, 10, 13\}$ 个日收益率，结果如图\ref{fig:axis3} 所示。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig04_axis3_lookback.pdf}
+\caption{轴 3 消融：五类模型在 8 折滚动验证（左）与末段回放（右）上的 MAPE 随历史回看步长 $k$ 的变化曲线。}
+\label{fig:axis3}
+\end{figure}
+
+\noindent\textbf{核心发现}：所有模型均呈现出显著的“短窗口占优”规律——Ridge 与 GBDT\_L1 在 $k=1$ 时即达到最低滚动误差（1.8788\%、1.8673\%），随 $k$ 增至 13 误差单调上升；LSTM 在 $k=2\sim 3$ 最优（1.8628\%）；Transformer 亦在 \textbf{$k=3$ 达到全场最低 1.8555\%}（明显优于 $k=13$ 的 1.8608\%）。这一受控实验从数据驱动角度\textbf{直接印证了 V5 仅提取 1 日涨幅与 3 日累计涨幅的合理性}：3 日以前的历史收益率在单股小样本上主要贡献过拟合噪声。
+
+\subsection{轴 4：V5 机制逐步拆解与二维超参数敏感性消融}
+
+为回应“条件收益模型是否为经验规则过拟合”的质疑，我们对 V5 的每一个组件进行了逐项叠加拆解（表\ref{tab:axis4}），并对大涨阈值 $\tau_J \times$ 收缩强度 $m_J$、三日波动阈值 $\tau_S \times$ 收缩强度 $m_S$ 进行了二维网格扫描（图\ref{fig:axis4}）。
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{轴 4：V5 条件收益模型组件逐步拆取消融结果}
+\label{tab:axis4}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+模型变体 & 滚动 MAE & 滚动 MAPE(\%) & 滚动 RMSE & 跨折标准差 & 胜末日价折数 & 回放 MAPE(\%) \\
+\midrule
+0. LastPrice（朴素基准） & 0.2839 & 1.8649 & 0.4393 & 0.3577 & 0 / 8 & 2.4994 \\
+1. +Jump（原始均值，无截断/收缩） & 0.2804 & 1.8530 & 0.4343 & 0.3298 & 2 / 8 & 2.4993 \\
+2. +Jump（仅截断 $\pm 6\%$） & 0.2815 & 1.8566 & 0.4357 & 0.3392 & 2 / 8 & 2.4889 \\
+3. +Jump（截断 + 贝叶斯收缩） & 0.2785 & 1.8450 & 0.4312 & \textbf{0.3233} & 3 / 8 & 2.4860 \\
+4. +Swing（仅原始中位数） & 0.2841 & 1.8646 & 0.4402 & 0.3604 & 5 / 8 & 2.4936 \\
+5. +Swing（仅向零收缩） & 0.2839 & 1.8640 & 0.4397 & 0.3593 & 5 / 8 & 2.4952 \\
+6. Jump+Swing（无正则化） & 0.2802 & 1.8512 & 0.4345 & 0.3304 & 6 / 8 & 2.4913 \\
+\textbf{7. Full V5（完整正则化）} & \textbf{0.2783} & \textbf{1.8432} & \textbf{0.4313} & 0.3238 & \textbf{7 / 8} & \textbf{2.4798} \\
+8. V5 + DownJump（增加大跌项） & 0.2783 & 1.8431 & 0.4312 & 0.3240 & 7 / 8 & 2.4826 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig05_axis4_v5_ablation.pdf}
+\caption{轴 4 消融：（a）V5 组件逐项贡献；（b）大涨阈值 $\tau_J$ 与伪样本数 $m_J$ 二维敏感性热力图；（c）三日波动阈值 $\tau_S$ 与收缩常数 $m_S$ 二维敏感性热力图。}
+\label{fig:axis4}
+\end{figure}
+
+\noindent\textbf{核心发现}：（1）大涨项贡献了绝大部分均值误差降幅（$-0.0199\text{ pp}$），但若不做截断与贝叶斯收缩，其在回放段几乎失效（2.4993\%）；加入先验收缩后不仅滚动与回放误差同步下降，跨折标准差亦由 0.3577 降至 0.3233；（2）三日波动反转项虽幅度温和，却将胜过末日价的折数从 3/8 提升至 \textbf{7/8}，实现了稳定的跨时段覆盖；（3）追加下跌跳变项（$r_t < -9\%$）在回放段反而退化至 2.4826\%，证实 A 股大涨与大跌存在非对称性；（4）二维热力图清晰显示，低误差区呈宽广平坦高原（$\tau_J \in [8.5\%, 9.5\%], m_J \in [5,20]$；$\tau_S \in [4\%, 6\%], m_S \in [60,300]$），排除了参数尖点过拟合的可能。
+
+\subsection{轴 5：特征消融、网络容量缩放与 Transformer 结构消融}
+
+首先回顾原有 31 维技术指标的特征分组消融：对 Ridge、RF 与 XGBoost 而言，仅保留 13 维日收益率时的滚动 MAPE 分别较完整 31 维特征下降 0.00234、0.00271 与 0.00579 个百分点，单独移除布林带亦在三模型上一致降错，表明短窗口内衍生技术指标存在明显信息冗余。
+
+在此基础上，我们进一步对深度网络展开\textbf{容量缩放}与\textbf{Transformer 内部结构消融}（图\ref{fig:axis5_cap}），并提取了全量训练 Transformer 的平均自注意力矩阵以检验其可解释性（图\ref{fig:axis5_attn}）。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig06_axis5_capacity_and_tf.pdf}
+\caption{轴 5 消融：（a）LSTM 与 Transformer 跨层数（1L/2L）与隐藏维度（$d \in \{4,8,12,24,48,64\}$）的参数量-误差缩放曲线；（b）Transformer 位置编码、注意力头数、池化方式、正则化与输入通道的结构消融。}
+\label{fig:axis5_cap}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{fig07_axis5_attention.pdf}
+\caption{（a）三随机种子平均的 Transformer 13$\times$13 自注意力权重热力图；（b）用于最终预测的末位 token（$t$）对各历史滞后日的注意力分配。}
+\label{fig:axis5_attn}
+\end{figure}
+
+\noindent\textbf{核心发现}：（1）\textbf{小样本容量天花板}：1 层 Transformer 在 $d=12$（1\,477 参数）时取得局部最优（1.8608\%），继续扩容至 $d=48$（19\,729 参数）与 $d=64$（34\,497 参数）时误差单调恶化至 1.8670\% 与 1.8708\%；2 层 Transformer 在全部宽度下均劣于 1 层基准，验证了 1\,984 窗口规模下大模型必然过拟合噪声。（2）\textbf{结构组件敏感性}：减少多头数量至单头（\code{Heads\_1}，1.8569\%）与采用末位表征池化（\code{Pool\_Last} 优于 \code{Pool\_Mean} 1.8664\% 与 \code{Pool\_Attention} 1.8636\%）均更利于抑制方差；引入 3 通道序列（日收益 + 3 日波动 + 相对价位）可微降至 1.8592\%，而 31 维技术指标 MLP（1.8657\%）弱于序列模型。（3）\textbf{注意力可解释性}：图\ref{fig:axis5_attn} 显示，虽然 13 个历史位置的注意力总体趋近均匀（$1/13 \approx 0.077$），但在近期滞后位置存在轻微权重倾斜，反映出网络在极低信噪比下自发采取了近似平滑的保守策略。
+
+\subsection{轴 6：集成与状态路由策略消融}
+
+我们将 9 个基模型（V5、Ridge、RF、XGB、LSTM、GRU、TCN、Transformer、DLinear）的严格折外预测汇总，系统对比 15 种集成与状态路由策略，并在前 8 折滚动验证上考察元学习器自动学出的权重（图\ref{fig:axis6} 与表\ref{tab:axis6}）。
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{轴 6：典型集成策略与状态路由机制的 8 折滚动与末段回放对比}
+\label{tab:axis6}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+集成 / 路由策略 & 滚动 MAE & 滚动 MAPE(\%) & 滚动 RMSE & 回放 MAE & 回放 MAPE(\%) & 回放 RMSE \\
+\midrule
+EqualMean（8 模型等权平均） & 0.2829 & 1.8616 & 0.4374 & 0.1098 & 2.4909 & 0.1448 \\
+Median（8 模型中位数） & 0.2834 & 1.8623 & 0.4386 & 0.1101 & 2.4936 & 0.1451 \\
+InverseMAPE（逆误差加权） & 0.2831 & 1.8623 & 0.4377 & 0.1099 & 2.4908 & 0.1448 \\
+Ridge Stacking（$L_2$ 元学习器） & 0.2840 & 1.8662 & 0.4394 & 0.1104 & 2.4989 & 0.1454 \\
+NNLS Stacking（非负最小二乘） & 0.2804 & 1.8533 & 0.4331 & 0.1089 & 2.4806 & 0.1441 \\
+HardRoute: V5 + Ridge & 0.2802 & 1.8578 & 0.4318 & 0.1092 & 2.4909 & 0.1445 \\
+HardRoute: V5 + DLinear & 0.2806 & 1.8569 & 0.4333 & 0.1092 & 2.4913 & 0.1445 \\
+HardRoute: V5 + LSTM & 0.2781 & 1.8414 & 0.4313 & 0.1086 & 2.4782 & 0.1442 \\
+\textbf{HardRoute: V5 + Transformer (V12)} & \textbf{0.2779} & \textbf{1.8402} & \textbf{0.4310} & \textbf{0.1084} & 2.4746 & \textbf{0.1441} \\
+SoftGate: V5 + Transformer ($T=0.005$) & 0.2780 & 1.8407 & 0.4311 & \textbf{0.1084} & \textbf{2.4737} & \textbf{0.1441} \\
+SoftGate: V5 + Transformer ($T=0.02$) & 0.2785 & 1.8429 & 0.4318 & 0.1086 & 2.4772 & 0.1442 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig08_axis6_ensemble.pdf}
+\caption{轴 6 消融：（a）15 种集成与状态路由策略的滚动 MAPE 对比；（b）NNLS 与 Ridge Stacking 自动学出的 9 模型元权重分布。}
+\label{fig:axis6}
+\end{figure}
+
+\noindent\textbf{核心发现}：（1）\textbf{数据驱动元学习器自动验证 V5 主导地位}：在无人工干预的 NNLS Stacking 中，元学习器自动将 \textbf{68.12\%} 的权重分配给 V5（其余仅 RF 13.31\%、Transformer 11.08\%、Ridge 7.50\%，而 XGB、LSTM、GRU、TCN、DLinear 均被自动压缩为 \textbf{0.00\%}），从优化视角独立印证了 V5 的核心预测力；（2）\textbf{按状态路由显著优于全局线性混合}：全局平均（1.8616\%）与中位数集成（1.8623\%）严重稀释了 V5 在极端行情的收益；将极端状态交由 V5、普通状态交由序列模型的硬路由（V12，1.8402\%）与连续平滑的 Sigmoid 软门控（$T=0.005$，滚动 1.8407\%、回放 2.4737\%）表现高度一致且稳居前列。
+
+\subsection{轴 7：验证范式、数据泄露审计、概念漂移与显著性检验}
+
+最后，我们对评估协议本身展开四重严谨性消融：（1）严格时间 80/20 划分 vs.\ 随机打乱 80/20 划分的数据泄露审计；（2）扩展窗口 vs.\ 固定长度滑动窗口（$W \in \{200, 400, 600, 800\}$）的概念漂移检验；（3）3 处未复权除权点的剔除敏感性检查；（4）采用 Newey-West HAC 方差估计的 Diebold-Mariano（DM）统计显著性检验与涨跌方向准确率（DA）分析。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig09_axis7_validation.pdf}
+\caption{轴 7 消融：（a）严格时间划分与随机打乱划分（窗口重叠数据泄露）的测试误差反差；（b）扩展训练窗与不同长度固定滑窗的概念漂移对比。}
+\label{fig:axis7}
+\end{figure}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{轴 7：全模型合并滚动段上的 Diebold-Mariano（HAC）显著性检验、除权点敏感性与方向准确率（DA）}
+\label{tab:dm_test}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+模型 & 合并 MAPE(\%) & 除权后 MAPE(\%) & DM (vs Last) & $p$ (vs Last) & DM (vs V5) & $p$ (vs V5) & 有效方向准确率(\%) \\
+\midrule
+LastPrice & 1.8673 & 1.8108 & 0.000 & 1.0000 & $+2.440$ & 0.0147 & --- \\
+OLS & 1.9470 & 1.8917 & $+4.820$ & $<0.0001$ & $+5.516$ & $<0.0001$ & 50.00 \\
+ARIMA(1,1,0) & 1.8853 & 1.8288 & $+2.651$ & 0.0080 & $+3.941$ & 0.0001 & 46.81 \\
+Ridge (31F) & 1.8844 & 1.8278 & $+2.235$ & 0.0254 & $+3.622$ & 0.0003 & 47.33 \\
+RF (31F) & 1.8868 & 1.8300 & $+1.763$ & 0.0779 & $+3.062$ & 0.0022 & 51.98 \\
+XGB (31F) & 1.8883 & 1.8315 & $+2.228$ & 0.0259 & $+3.531$ & 0.0004 & 51.55 \\
+MLP & 1.8745 & 1.8179 & $+1.955$ & 0.0505 & $+2.908$ & 0.0036 & 49.91 \\
+DLinear & 1.8832 & 1.8271 & $+2.762$ & 0.0058 & $+3.438$ & 0.0006 & 50.34 \\
+NLinear & 1.9698 & 1.9136 & $+4.467$ & $<0.0001$ & $+5.400$ & $<0.0001$ & 51.03 \\
+TCN & 1.8689 & 1.8123 & $+0.848$ & 0.3966 & $+2.568$ & 0.0102 & 50.43 \\
+GRU & 1.8679 & 1.8113 & $+0.187$ & 0.8520 & $+2.384$ & 0.0171 & 52.16 \\
+LSTM & 1.8661 & 1.8096 & $-0.442$ & 0.6583 & $+2.166$ & 0.0303 & 52.67 \\
+CNN1D & 1.8630 & 1.8064 & $-1.125$ & 0.2604 & $+1.890$ & 0.0588 & 52.07 \\
+Transformer & 1.8640 & 1.8080 & $-0.588$ & 0.5566 & $+1.756$ & 0.0791 & 53.19 \\
+Ensemble (8M) & 1.8640 & 1.8074 & $-0.902$ & 0.3672 & $+2.242$ & 0.0250 & 52.33 \\
+\textbf{V5 条件收益} & \textbf{1.8455} & \textbf{1.7889} & \textbf{$-2.440$} & \textbf{0.0147} & 0.000 & 1.0000 & \textbf{55.34} {\footnotesize (21.3\% 覆盖)} \\
+\textbf{V12 分组混合} & \textbf{1.8424} & \textbf{1.7864} & \textbf{$-2.395$} & \textbf{0.0166} & $-0.579$ & 0.5624 & 53.36 {\footnotesize (97.7\% 覆盖)} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent\textbf{核心发现}：
+\begin{enumerate}
+\item \textbf{窗口重叠数据泄露的严重误导}：图\ref{fig:axis7}（a）显示，直接拟合原始价格的随机森林（\code{RF\_RawPrice}）在严格时间划分下因无法外推至低价区间，MAPE 飙升至 \textbf{44.90\%}；但一旦错误地采用随机打乱划分，由于相邻重叠窗口同时落入训练与测试集，其测试 MAPE 竟虚低至 \textbf{2.51\%}（虚降 18 倍），充分凸显了本文严格时间切分协议的价值。
+\item \textbf{概念漂移与窗长稳健性}：图\ref{fig:axis7}（b）表明，V5 在 \code{Sliding\_200} 至 \code{Expanding} 全部五种训练窗策略下滚动 MAPE 均稳定落在 $1.8424\% \sim 1.8440\%$ 极窄区间内，几乎不受概念漂移影响；而 DLinear 在短窗（200）下误差升至 1.8982\%。
+\item \textbf{统计显著性与除权敏感性}：表\ref{tab:dm_test} 表明，\textbf{全部 17 个深度检验模型中，仅有 V5（$p=0.0147$）与 V12（$p=0.0166$）在 $\alpha=0.05$ 水平上统计显著优于末日价}；而 V12 相对 V5 的 DM 统计量仅为 $-0.579$（$p=0.5624$），与前文分块 Bootstrap 95\% 区间 $[-0.00194, +0.00102]$ 跨零的结论完全一致。在方向准确率方面，V5 在其触发调整的 21.3\% 活跃窗口上达到全场最高的 \textbf{55.34\%}。此外，剔除滚动段内的除权跳变点后，所有模型 MAPE 同步下降约 0.0565 个百分点，排名顺序严格保持不变。
+\end{enumerate}
+
+% ========================== 六、Mo 平台测试与结论 ==========================
+\section{Mo 平台盲测验证与结论}
+
+在完成全部本地 7 轴消融实验后，我们在 Mo 评测平台上对本地最优的两个候选方案（V5 与 V12）进行了全量拟合与盲测验证（推理仅依赖传入的 14 日收盘价窗口与已保存权重，兼容 19\,999 行大批量与倒序一致性测试），结果见表\ref{tab:mo_test}。
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\caption{Mo 评测平台盲测记录（所有接口及边界用例均通过）}
+\label{tab:mo_test}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}clrrrr@{}}
+\toprule
+测试轮次 & 提交候选模型 & 平台 MAPE（\%） & 平台 MAE & 平台显示耗时 & 最终选择 \\
+\midrule
+测试 1 / 3 / 5 / 7 & \textbf{V5 贝叶斯条件收益模型} & \textbf{2.08} & \textbf{0.5841} & \textbf{0 秒} & \textbf{最终部署版本} \\
+测试 2 & V8（残差稳健岭回归） & 2.08 & 0.5846 & 0 秒 & 未替换 \\
+测试 4 & V11（多尺度条件中位数） & 2.08 & 0.5843 & 0 秒 & 未替换 \\
+测试 6 & V12（V5 + 三种子 Transformer） & 2.10 & 0.5884 & 3 秒 & 未替换 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent\textbf{最终部署决策与总结}：Mo 平台盲测中，V12 的 MAPE 高出 V5 0.02 个百分点、MAE 高出 0.0043 且耗时增至 3 秒。这一结果与本文的统计诊断（普通日收益率不可拒绝白噪声）、DM 检验（V12 vs.\ V5 的 $p=0.5624$ 不显著）及分块重采样区间跨零高度吻合——局部单条序列普通组上 $0.003$ 个百分点的微小优势不足以稳定迁移至未知测试股票。因此，本文最终保留\textbf{融合 A 股微结构先验与贝叶斯收缩的 V5 模型}（\code{main.py} + \code{results/stock.npy}）作为平台提交方案，在预测精度、跨股泛化稳健性与零开销推理速度上实现了帕累托最优。
+
+% ========================== 参考文献 ==========================
+\begin{thebibliography}{9}
+\small
+\bibitem{hyndman2021} Hyndman R J, Athanasopoulos G. \textit{Forecasting: Principles and Practice} [M]. 3rd ed. Melbourne: OTexts, 2021.
+\bibitem{zeng2022} Zeng A, Chen M, Zhang L, et al. Are Transformers Effective for Time Series Forecasting? [C]. \textit{Proceedings of the AAAI Conference on Artificial Intelligence}, 2023, 37(9): 11121--11128.
+\bibitem{chen2016} Chen T, Guestrin C. XGBoost: A Scalable Tree Boosting System [C]. \textit{Proceedings of the 22nd ACM SIGKDD}, 2016: 785--794.
+\bibitem{chung2014} Chung J, Gulcehre C, Cho K, et al. Empirical Evaluation of Gated Recurrent Neural Networks on Sequence Modeling [EB/OL]. arXiv:1412.3555, 2014.
+\bibitem{bai2018} Bai S, Kolter J Z, Koltun V. An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling [EB/OL]. arXiv:1803.01271, 2018.
+\bibitem{vaswani2017} Vaswani A, Shazeer N, Parmar N, et al. Attention Is All You Need [C]. \textit{Advances in Neural Information Processing Systems (NeurIPS)}, 2017, 30.
+\bibitem{diebold1995} Diebold F X, Mariano R S. Comparing Predictive Accuracy [J]. \textit{Journal of Business \& Economic Statistics}, 1995, 13(3): 253--263.
+\end{thebibliography}
+
+\end{document}

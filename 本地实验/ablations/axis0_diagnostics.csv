@@ -1,0 +1,25 @@
+﻿metric,stat,pvalue,detail
+Prices_Summary,12.176458229114557,nan,"n=1999, min=2.25, med=10.12, max=36.32, std=7.20"
+Returns_Raw_Moments,-0.03087505043677298,nan,"std=3.1456%, skew=-2.3995, excess_kurt=37.8242"
+Returns_Clipped_Moments,0.0038101134905351086,nan,"std=2.8478%, skew=0.2330, excess_kurt=1.6885"
+ADF_Prices,-1.6949623332167865,0.4227112177375677,Non-stationary price level (crit 5%=-2.86)
+ADF_Returns_Raw,-30.31455619701773,0.001,"Stationary return series (p<0.01, crit 1%=-3.43)"
+ADF_Returns_Clipped,-30.330860582691272,0.001,"Stationary clipped return series (p<0.01, crit 1%=-3.43)"
+LjungBox_Raw_Lag1,11.328491825308504,0.0007632686634227985,Raw daily returns white-noise test
+LjungBox_Clipped_Lag1,7.937797293165286,0.004841272937739095,Clipped (±10%) returns white-noise test
+LjungBox_Raw_Lag3,11.426928466407684,0.009627742863046409,Raw daily returns white-noise test
+LjungBox_Clipped_Lag3,8.226216187048307,0.041560688861781304,Clipped (±10%) returns white-noise test
+LjungBox_Raw_Lag5,13.522465712393084,0.018944936243262024,Raw daily returns white-noise test
+LjungBox_Clipped_Lag5,9.9126254672718,0.0777491600523662,Clipped (±10%) returns white-noise test
+LjungBox_Raw_Lag10,19.69572899557657,0.032265539333761986,Raw daily returns white-noise test
+LjungBox_Clipped_Lag10,15.542229690888052,0.11350797648956404,Clipped (±10%) returns white-noise test
+LjungBox_Raw_Lag13,26.909977338144458,0.012798995656763424,Raw daily returns white-noise test
+LjungBox_Clipped_Lag13,25.229125145529387,0.02153399110354397,Clipped (±10%) returns white-noise test
+LjungBox_Ordinary_Lag1,2.1778690685706756,0.14000819671063408,Ordinary windows (|r_t|<=9%) white-noise test
+LjungBox_Ordinary_Lag3,3.110028621951441,0.3749700673509817,Ordinary windows (|r_t|<=9%) white-noise test
+LjungBox_Ordinary_Lag5,3.9503112858927785,0.5565919132860792,Ordinary windows (|r_t|<=9%) white-noise test
+LjungBox_Ordinary_Lag10,8.968219054880734,0.5351223482319097,Ordinary windows (|r_t|<=9%) white-noise test
+VarianceRatio_q2,1.0638859793641746,0.004295032288165412,Lo-MacKinlay Z=2.8556 (VR=1 under random walk)
+VarianceRatio_q3,1.0933166486773078,0.005140429688387016,Lo-MacKinlay Z=2.7981 (VR=1 under random walk)
+VarianceRatio_q5,1.1091618791074715,0.025937710216939136,Lo-MacKinlay Z=2.2271 (VR=1 under random walk)
+VarianceRatio_q10,1.095530946984697,0.20597692608517426,Lo-MacKinlay Z=1.2647 (VR=1 under random walk)
