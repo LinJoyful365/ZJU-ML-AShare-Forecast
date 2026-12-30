@@ -1,0 +1,26 @@
+{
+  "model": "V13",
+  "stage": "temp",
+  "files": [
+    "main.py",
+    "results"
+  ],
+  "interface_passed": true,
+  "test": {
+    "results": [
+      {
+        "index": 0,
+        "test_case_description": "测试结果",
+        "result": "预测成功，在测试股票中,平均绝对百分比误差(MAPE)为 0.021,平均绝对误差(MAE)为 0.5885",
+        "status": "accepted",
+        "duration": 5
+      }
+    ]
+  },
+  "mape": 0.021,
+  "mae": 0.5885,
+  "sha256": {
+    "main.py": "35F6FBEF8D82F2A8F834E7589726C7D65A6444F3AF45CEB4858B970CFB7C6A76",
+    "results/v13_model.npz": "00A09B76B94B847079EB397F4900B4DFD926B61C83A47A2A68C46C6022D41249"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "model": "V15",
+  "stage": "temp",
+  "files": [
+    "main.py",
+    "results"
+  ],
+  "sha256": {
+    "main.py": "32505edce19f0f5d765cf8be53fc829bcdbd7bb36503edcfb45cc0cef1bca6d0",
+    "results/v15_model.npz": "8098678fe34c5233e998eb6efbe4249f7dab4fcf827b2232d76d7f59002e3c0c"
+  },
+  "upload_verified": true,
+  "test": {
+    "results": [
+      {
+        "index": 0,
+        "test_case_description": "测试结果",
+        "result": "预测成功，在测试股票中,平均绝对百分比误差(MAPE)为 0.0209,平均绝对误差(MAE)为 0.5876",
+        "status": "accepted",
+        "duration": 3
+      }
+    ]
+  },
+  "mape": 0.0209,
+  "mae": 0.5876,
+  "restored": true,
+  "v13_main_and_weights_verified": true,
+  "remote_temp_weights_removed": true
+}

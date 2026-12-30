@@ -1,0 +1,17 @@
+{
+  "max_fold_price_diff": 2.2884609762741093e-08,
+  "leaf_counts": [
+    15,
+    197,
+    183,
+    852,
+    337
+  ],
+  "max_full_diff": 7.105427357601002e-15,
+  "full_ordinary_agree": 1152,
+  "full_ordinary_total": 1463,
+  "single": 0.0,
+  "reverse": 2.957136757686385e-09,
+  "large": 1.2622475509260767e-08,
+  "MAPE_pct": 1.9936061090766073
+}

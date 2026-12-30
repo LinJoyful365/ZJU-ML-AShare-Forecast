@@ -1,0 +1,6 @@
+**/Mo*/**/*.py -text
+**/Mo*/*.py -text
+*.npz binary
+*.ubj binary
+*.pdf binary
+* whitespace=cr-at-eol
